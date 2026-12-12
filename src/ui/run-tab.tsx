@@ -39,7 +39,8 @@ function ConfigurationPicker({ locked }: { locked: boolean }) {
   if (!names.length) return null
   const name = read(configName)
   const load = (value: string) => { set(configName, value); set(options, { ...state.configs[value], deviceId: read(options).deviceId || state.configs[value].deviceId }) }
-  return <Select label="Configuration" value={names.includes(name) ? name : ''} placeholder="Current settings (unsaved)" disabled={locked} options={names.map(value => ({ value, label: value }))} onChange={load} />
+  const launch = new Set(state.launchConfigNames)
+  return <Select label="Configuration" value={names.includes(name) ? name : ''} placeholder="Current settings (unsaved)" disabled={locked} options={names.map(value => ({ value, label: launch.has(value) ? `${value} · launch.json` : value }))} onChange={load} />
 }
 
 function ManageConfigurations({ disabled, locked }: { disabled: boolean; locked: boolean }) {

@@ -4,7 +4,7 @@ import { defaultOptions, defaultToggles, emptySnapshot, type Session, type Snaps
 export function previewSnapshot(): Snapshot {
   return {
     ...emptySnapshot(),
-    workspaces: [{ id: 'preview', name: 'My Flutter app', path: '/preview', branch: 'feature/profile', hostId: 'local', project: 'my_flutter_app', lastActivityAt: null }],
+    workspaces: [{ id: 'preview', name: 'My Flutter app', path: '/preview', branch: 'feature/profile', hostId: 'local', kind: 'worktree', project: 'my_flutter_app', lastActivityAt: null }],
     projects: [{ path: '/preview', relativePath: '.', name: 'my_flutter_app', kind: 'flutter', app: true }],
     selection: { workspaceId: 'preview', projectPath: '.' },
     options: { ...defaultOptions, deviceId: 'demo-emulator' },

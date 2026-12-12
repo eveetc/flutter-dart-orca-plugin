@@ -24,12 +24,19 @@ export function setup(ctx: PanelContext): void {
   void load()
 }
 
-const workspaceLabel = (workspace: Workspace) =>
-  [workspace.project && workspace.project !== workspace.name ? workspace.project : null, workspace.name, workspace.branch].filter(Boolean).join(' · ')
+/** Project, branch, and the worktree folder, so two checkouts of one repo stay distinct. */
+export function worktreeLabel(workspace: Workspace): string {
+  const parts = workspace.path.split(/[/\\]/).filter(Boolean)
+  const leaf = parts.at(-1)
+  const place = parts.length > 1 && parts.at(-2) !== workspace.project ? `${parts.at(-2)}/${leaf}` : leaf
+  const head = [workspace.project, workspace.branch, place && place !== workspace.project ? place : null].filter((part, index, all): part is string => Boolean(part) && all.indexOf(part) === index)
+  const label = head.join(' · ') || workspace.name
+  return workspace.kind === 'worktree' ? label : `${label} · folder`
+}
 
-/** Most recently active first, then by project and name. */
+/** Worktrees first, then the most recently active checkout. */
 function pickerOrder(workspaces: Workspace[]): Workspace[] {
-  return [...workspaces].sort((a, b) => (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0) || workspaceLabel(a).localeCompare(workspaceLabel(b)))
+  return [...workspaces].sort((a, b) => Number(b.kind === 'worktree') - Number(a.kind === 'worktree') || (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0) || worktreeLabel(a).localeCompare(worktreeLabel(b)))
 }
 
 /** Opening Packages the first time runs `pub outdated` in the background. */
@@ -63,7 +70,7 @@ export default function Panel() {
         </Stack>
       </Callout> : null}
       {read(loading) ? <Spinner label="Finding Dart and Flutter projects" /> : null}
-      <Select label="Workspace" value={read(workspaceId)} placeholder="Choose workspace" disabled={!!read(busy)} options={pickerOrder(state.workspaces.filter(isLocal)).map(workspace => ({ value: workspace.id, label: workspaceLabel(workspace) }))} onChange={id => { set(workspaceId, id); void load({ workspaceId: id }) }} />
+      <Select label="Worktree" value={read(workspaceId)} placeholder="Choose a worktree" disabled={!!read(busy)} options={pickerOrder(state.workspaces.filter(isLocal)).map(workspace => ({ value: workspace.id, label: worktreeLabel(workspace) }))} onChange={id => { set(workspaceId, id); void load({ workspaceId: id }) }} />
       {state.projects.length ? <Select label="Package" value={selected?.projectPath ?? ''} disabled={!!read(busy)} options={state.projects.map(project => ({ value: project.relativePath, label: `${project.name} · ${project.relativePath}` }))} onChange={projectPath => void load({ workspaceId: read(workspaceId), projectPath })} /> : null}
       {!selected && !read(loading) ? <EmptyState icon="folder" title="Open a Dart or Flutter project" description={state.notice} /> : null}
       {!selected && state.creatable ? <CreateProject workspaceId={state.creatable.workspaceId} /> : null}

@@ -6,6 +6,8 @@ export interface Workspace {
   path: string
   branch: string | null
   hostId: string | null
+  /** `worktree` is a Git worktree Orca created. `folder` is a directory opened on its own. */
+  kind: 'worktree' | 'folder'
   /** Project (repository or folder) name, for grouping in the picker. */
   project: string | null
   lastActivityAt: number | null
@@ -155,8 +157,10 @@ export interface Snapshot {
   projects: Project[]
   selection: Selection | null
   options: RunOptions
-  /** Saved run configurations for the selected project, by name. */
+  /** Saved run configurations for the selected project, by name. Launch-file configs are included until a saved config uses the same name. */
   configs: Record<string, RunOptions>
+  /** Names in `configs` that came from a launch file and have not been saved over. */
+  launchConfigNames: string[]
   build: BuildOptions
   devices: Device[]
   emulators: Emulator[]
@@ -183,5 +187,5 @@ export const defaultOptions: RunOptions = { deviceId: '', target: 'lib/main.dart
 export const defaultBuild: BuildOptions = { platform: 'apk', mode: 'release', extraArgs: '' }
 
 export function emptySnapshot(): Snapshot {
-  return { workspaces: [], projects: [], selection: null, options: { ...defaultOptions }, configs: {}, build: { ...defaultBuild }, devices: [], emulators: [], images: [], sessions: [], jobs: [], sdkVersion: '', sdkFvm: false, notice: '', release: [], packages: null, packagesStatus: 'idle', packagesMessage: '', creatable: null, tests: null }
+  return { workspaces: [], projects: [], selection: null, options: { ...defaultOptions }, configs: {}, launchConfigNames: [], build: { ...defaultBuild }, devices: [], emulators: [], images: [], sessions: [], jobs: [], sdkVersion: '', sdkFvm: false, notice: '', release: [], packages: null, packagesStatus: 'idle', packagesMessage: '', creatable: null, tests: null }
 }

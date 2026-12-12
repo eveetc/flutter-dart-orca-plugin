@@ -6,7 +6,7 @@ An Orca plugin that brings the everyday Flutter/Android Studio workflow into Orc
 
 | Tab | What it does |
 |---|---|
-| **Run** | Run, hot reload, hot restart, stop, or **attach** to an app already running on the device. Device, debug/profile/release, entrypoint, flavor, `--dart-define` (KEY=VALUE per line), `--dart-define-from-file`, extra flags. Save named run configurations per package. |
+| **Run** | Run, hot reload, hot restart, stop, or **attach** to an app already running on the device. Device, debug/profile/release, entrypoint, flavor, `--dart-define` (KEY=VALUE per line), `--dart-define-from-file`, extra flags. Save named run configurations per package. Dart and Flutter entries in `.vscode/launch.json`, `.orca/launch.json`, and `.claude/launch.json` appear in the same list. |
 | **Inspector** | Live widget tree with source locations (Enter / *Open source* jumps to the file), screenshots of phones and emulators, platform (iOS/Android/…) and brightness overrides, debug paint, performance overlay, select widget on device, slow animations, debug banner, text dumps of the widget/render/layer/semantics trees, and DevTools pages (inspector, performance, CPU, memory, network, logging). |
 | **Build** | `flutter build apk / appbundle / ipa / ios / web / linux / macos / windows` in any mode. Before a release build it checks signing: a release build type signed with the debug key, a missing `android/key.properties` (common in fresh worktrees) or keystore, or no iOS development team. |
 | **Tests** | Every test file, group and test in one tree with pass/fail/skip marks, rolled up per group and file. Run all, a file, a group, a single test, only the failed ones, or with coverage (percentage shown). Failure messages, stack traces and prints per test; integration tests run on the selected device. |
@@ -16,7 +16,7 @@ An Orca plugin that brings the everyday Flutter/Android Studio workflow into Orc
 
 A workspace without a project offers `flutter create` (app, package, plugin or module). New-file templates add StatelessWidget, StatefulWidget and animated widget files.
 
-The panel follows the workspace focused in Orca and finds the Flutter app inside it, even in a monorepo (`apps/mobile`, …): breadth-first, six levels deep, apps with `lib/main.dart` first. Every command shows the exact command line it runs. Settings and sessions are kept per Orca workspace and package, so each worktree has its own configurations; monorepo packages are discovered automatically. Dart files get syntax highlighting.
+The **Worktree** menu lists every local checkout Orca knows, worktrees first, labeled with the project, branch, and folder. It follows the focused worktree until you pick another. The panel then finds the Flutter app inside that checkout, even in a monorepo (`apps/mobile`, …): breadth-first, six levels deep, apps with `lib/main.dart` first. Every command shows the exact command line it runs. Settings and sessions are kept per worktree and package. Dart files get syntax highlighting.
 
 ## Install
 

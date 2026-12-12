@@ -149,11 +149,11 @@ test('devices tab lists connected devices and picks one as run target without le
 test('a focus change Orca cannot resolve keeps the current workspace instead of resetting', async () => {
   const state = previewSnapshot()
   let unresolved = false
-  const view = await mount(panel, { host: mockHost({ requests: { 'tools.snapshot': input => unresolved && !input.workspaceId ? { ...state, selection: null, projects: [], notice: 'Choose the workspace containing your Dart or Flutter project.' } : state } }) })
+  const view = await mount(panel, { host: mockHost({ requests: { 'tools.snapshot': input => unresolved && !input.workspaceId ? { ...state, selection: null, projects: [], notice: 'Choose the worktree containing your Dart or Flutter project.' } : state } }) })
   unresolved = true
   await view.emit('workspace.changed', { context: { branch: 'other', displayName: 'Other', terminals: [] } })
   assert.equal(view.find({ label: 'Open a Dart or Flutter project' }), null)
-  assert.equal(view.valueOf({ label: 'Workspace' }), 'preview')
+  assert.equal(view.valueOf({ label: 'Worktree' }), 'preview')
   assert.ok(view.find({ label: 'Flutter tools' }))
   await view.unmount()
 })

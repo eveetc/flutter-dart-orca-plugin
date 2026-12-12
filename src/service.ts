@@ -10,6 +10,7 @@ import { releaseChecks } from './release.ts'
 import { findTestFiles, lcovPercent, TestTree } from './tests.ts'
 import { parseOutdated, pubArgs, type PubAction } from './pub.ts'
 import { attachArgs, buildArgs, checkOptions, coerceBuild, coerceOptions, display, runArgs } from './args.ts'
+import { readLaunchConfigs } from './launch-configs.ts'
 import { branchName, defaultToggles, emptySnapshot, isLocal, taskActions, type AndroidImage, type BrightnessOverride, type BuildOptions, type DebugToggle, type DumpKind, type PlatformOverride, platformOverrides, brightnessOverrides, dumpKinds, type Device, type Emulator, type Job, type PackageInfo, type ReleaseCheck, type Project, type RunOptions, type Selection, type Session, type Snapshot, type TaskAction, type WidgetNode, type Workspace } from './types.ts'
 
 interface DeviceCache { devices: Device[]; emulators: Emulator[]; images: AndroidImage[]; sdkVersion: string; notice: string }
@@ -52,7 +53,7 @@ export class FlutterTools {
   private async workspaces(): Promise<Workspace[]> {
     // includeStatus is host API 1.7; older hosts may refuse the parameter.
     const result = await this.orca.host.call('workspace.list', { includeStatus: true }).catch(() => this.orca.host.call('workspace.list'))
-    return result.workspaces.map(({ id, name, path, branch, hostId, project, status }) => ({ id, name, path, branch: branchName(branch) || null, hostId, project: project ?? null, lastActivityAt: status?.lastActivityAt ?? null }))
+    return result.workspaces.map(({ id, name, path, branch, hostId, project, kind, status }) => ({ id, name, path, branch: branchName(branch) || null, hostId, kind: kind === 'worktree' ? 'worktree' : 'folder', project: project ?? null, lastActivityAt: status?.lastActivityAt ?? null }))
   }
 
   /**
@@ -116,7 +117,7 @@ export class FlutterTools {
     const snapshot = emptySnapshot()
     snapshot.workspaces = await this.workspaces()
     const workspace = input.workspaceId ? snapshot.workspaces.find(workspace => workspace.id === input.workspaceId) : await this.focused(snapshot.workspaces)
-    if (!workspace) { snapshot.notice = 'Choose the workspace containing your Dart or Flutter project.'; return snapshot }
+    if (!workspace) { snapshot.notice = 'Choose the worktree containing your Dart or Flutter project.'; return snapshot }
     if (!isLocal(workspace)) { snapshot.notice = 'This version supports local workspaces. Open a local checkout for Flutter tools.'; return snapshot }
     const cached = this.projectCache.get(workspace.id)
     if (cached && Date.now() - cached.at < 60_000) snapshot.projects = cached.projects
@@ -136,7 +137,10 @@ export class FlutterTools {
     this.lastSelection = snapshot.selection
     if (savedPath !== project.relativePath) await this.orca.storage.set(`project:${workspace.id}`, project.relativePath)
     snapshot.options = await this.savedOptions(snapshot.selection)
-    snapshot.configs = await this.savedConfigs(snapshot.selection)
+    const launch = readLaunchConfigs(workspace.path, project.relativePath)
+    const saved = await this.savedConfigs(snapshot.selection)
+    snapshot.configs = { ...launch, ...saved }
+    snapshot.launchConfigNames = Object.keys(launch).filter(name => !(name in saved))
     snapshot.build = await this.savedBuild(snapshot.selection)
     const tools = resolveTools(project, workspace, await this.settings())
     if (project.kind === 'flutter') {
